@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电影大数据分析与智能推荐系统 · Hadoop + Spark</title>
+  <script src="/static/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --cyan: #0891b2;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #312e81 100%);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 11px; color: #cbd5e1; }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .nav-btn.active {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+    }
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 14px 18px 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--accent, var(--primary));
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--text); margin: 3px 0 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .grid-asym {
+      display: grid;
+      grid-template-columns: 44% 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .grid-cluster {
+      display: grid;
+      grid-template-columns: 58% 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .grid-rec {
+      display: grid;
+      grid-template-columns: 35% 1fr;
+      gap: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-cyan { background: #cffafe; color: #155e75; }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+    .chart-box { width: 100%; height: 245px; }
+    .chart-box-md { width: 100%; height: 280px; }
+    .chart-box-lg { width: 100%; height: 315px; }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .toolbar label { font-size: 12px; font-weight: 600; color: #334155; }
+    .input, .select {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,70,229,0.14); }
+    .btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #4338ca; }
+    .btn-ghost {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost.active, .btn-ghost:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-y: auto; max-height: 410px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      padding: 7px 8px;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    td {
+      padding: 6.5px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .rank-1 { background: #fef3c7; color: #b45309; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #ffedd5; color: #c2410c; }
+    .genre-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 1px 2px 1px 0;
+      border-radius: 4px;
+      font-size: 10.5px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .score-strong { font-weight: 800; color: var(--primary); }
+
+    /* Cluster Cards */
+    .cluster-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--c-color, var(--primary));
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .cluster-card h4 { font-size: 13.5px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .cluster-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 8px;
+      margin: 6px 0;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .cluster-desc { font-size: 11px; color: var(--muted); }
+
+    /* Recommender */
+    .profile-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pstat { background: #fff; border-radius: 7px; padding: 6px 8px; text-align: center; border: 1px solid #e2e8f0; }
+    .pstat-v { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .pstat-l { font-size: 10.5px; color: var(--muted); }
+
+    .rec-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rec-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rec-item:hover { border-color: #a5b4fc; background: #fafbff; }
+    .rec-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .rec-title { font-weight: 700; font-size: 12.5px; color: var(--text); }
+    .rec-score {
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .rec-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+    .reason-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: #047857;
+      margin-right: 4px;
+    }
+    .genre-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .genre-pill.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    .note-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #78350f;
+      margin-top: 8px;
+    }
+    .highlight-row td { background: #eef2ff !important; font-weight: 700; }
+
+    @media (max-width: 1020px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid-2, .grid-asym, .grid-cluster, .grid-rec, .rec-list { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">ML</div>
+      <div>
+        <h1>电影大数据分析与智能推荐系统</h1>
+        <p>Hadoop 3.3.6 HDFS + Apache Spark 3.5.9 (Spark SQL · MLlib K-Means · Bias-ALS + TF-IDF)</p>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="overview">数据总览大屏</button>
+      <button class="nav-btn" data-tab="movies">电影榜单检索</button>
+      <button class="nav-btn" data-tab="clusters">用户画像聚类</button>
+      <button class="nav-btn" data-tab="algo">算法优化对比</button>
+      <button class="nav-btn" data-tab="recommender">个性化推荐引擎</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: 数据总览大屏 ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--accent:#4f46e5">
+          <div class="kpi-label">评分记录总数（HDFS）</div>
+          <div class="kpi-val" id="kpi-ratings">-</div>
+          <div class="kpi-sub" id="kpi-span">时间跨度 -</div>
+        </div>
+        <div class="kpi-card" style="--accent:#0891b2">
+          <div class="kpi-label">电影目录与标签规模</div>
+          <div class="kpi-val" id="kpi-movies">-</div>
+          <div class="kpi-sub" id="kpi-tags">标签数 -</div>
+        </div>
+        <div class="kpi-card" style="--accent:#059669">
+          <div class="kpi-label">活跃用户 / 矩阵稀疏度</div>
+          <div class="kpi-val" id="kpi-users">-</div>
+          <div class="kpi-sub" id="kpi-sparsity">稀疏度 -</div>
+        </div>
+        <div class="kpi-card" style="--accent:#d97706">
+          <div class="kpi-label">全局评分均值 / 高峰时段</div>
+          <div class="kpi-val" id="kpi-avg">-</div>
+          <div class="kpi-sub" id="kpi-peak">24h高峰 -</div>
+        </div>
+        <div class="kpi-card" style="--accent:#e11d48">
+          <div class="kpi-label">改进 Bias-ALS 测试 RMSE</div>
+          <div class="kpi-val" id="kpi-rmse">-</div>
+          <div class="kpi-sub" id="kpi-rmse-gain">较标准 ALS 降低 -</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">评分星级分布（0.5 ~ 5.0 星）</div>
+            <span class="badge">Spark SQL 聚合</span>
+          </div>
+          <div id="chart-rating-dist" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">电影题材热度（评分数）与平均评分双轴图</div>
+            <span class="badge badge-cyan">19 类题材拆解</span>
+          </div>
+          <div id="chart-genre-stats" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">24 小时用户评分活跃集中度（高峰时段分析）</div>
+            <span class="badge badge-amber">CST / UTC+8</span>
+          </div>
+          <div id="chart-hourly" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">历年评分活跃度与电影发行量演进趋势</div>
+            <span class="badge badge-green">1996 ~ 2018</span>
+          </div>
+          <div id="chart-yearly" class="chart-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 电影榜单检索 ==================== -->
+    <section id="tab-movies" class="tab-panel">
+      <div class="toolbar">
+        <label>关键词检索：</label>
+        <input id="movie-q" class="input" style="width:210px" placeholder="输入片名或标签（如 Matrix, sci-fi）" />
+        <label>题材筛选：</label>
+        <select id="movie-genre" class="select"><option value="ALL">全部题材</option></select>
+        <label>排序方式：</label>
+        <select id="movie-sort" class="select">
+          <option value="weighted">贝叶斯加权分（IMDB WR）</option>
+          <option value="popular">热门评分数</option>
+          <option value="avg">算术平均分</option>
+          <option value="year">发行年份</option>
+        </select>
+        <button id="movie-search-btn" class="btn">查询筛选</button>
+        <span style="margin-left:auto;color:var(--muted);font-size:12px" id="movie-count-tip">共加载 - 部电影</span>
+      </div>
+
+      <div class="grid-asym">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">电影热度（评分数）与口碑（均分）分布气泡图</div>
+            <span class="badge">贝叶斯加权着色</span>
+          </div>
+          <div id="chart-movie-scatter" class="chart-box-md"></div>
+          <div class="note-box" id="bayesian-note">
+            加载贝叶斯加权评分修正对比中...
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">多维电影榜单（支持实时过滤与排序）</div>
+            <span class="badge badge-green" id="movie-table-badge">Top 60</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:42px">#</th>
+                  <th>电影片名</th>
+                  <th style="width:140px">题材</th>
+                  <th style="width:65px">评分数</th>
+                  <th style="width:65px">均分</th>
+                  <th style="width:78px">贝叶斯分</th>
+                  <th style="width:64px">好评率</th>
+                </tr>
+              </thead>
+              <tbody id="movie-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 用户画像聚类 ==================== -->
+    <section id="tab-clusters" class="tab-panel">
+      <div class="toolbar">
+        <span style="font-weight:700;color:var(--primary)">Spark MLlib K-Means 用户行为分群</span>
+        <span class="badge">k = 4 群体</span>
+        <span class="badge badge-green" id="cluster-sil-badge">轮廓系数 Silhouette = -</span>
+        <span style="color:var(--muted);font-size:12px">聚类特征：log(1+评分数)、平均评分、评分标准差、题材涉猎广度（经 StandardScaler 标准化）</span>
+      </div>
+
+      <div class="grid-cluster">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">全部 610 名用户 K-Means 聚类散点分布（活跃度 vs 打分偏好）</div>
+            <span class="badge badge-cyan">对数横轴</span>
+          </div>
+          <div id="chart-cluster-scatter" class="chart-box-lg"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">四类用户群体多维画像对比雷达图</div>
+            <span class="badge badge-amber">4 维归一化特征</span>
+          </div>
+          <div id="chart-cluster-radar" class="chart-box-lg"></div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="cluster-cards"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 算法优化对比 ==================== -->
+    <section id="tab-algo" class="tab-panel">
+      <div class="kpi-grid-3">
+        <div class="kpi-card" style="--accent:#4f46e5">
+          <div class="kpi-label">评分预测精度提升（Bias-ALS vs 标准 ALS）</div>
+          <div class="kpi-val" id="algo-kpi-rmse">-</div>
+          <div class="kpi-sub" id="algo-kpi-rmse-sub">-</div>
+        </div>
+        <div class="kpi-card" style="--accent:#059669">
+          <div class="kpi-label">Top-10 命中率飞跃（混合推荐 vs 标准 ALS）</div>
+          <div class="kpi-val" id="algo-kpi-hit">-</div>
+          <div class="kpi-sub" id="algo-kpi-hit-sub">-</div>
+        </div>
+        <div class="kpi-card" style="--accent:#d97706">
+          <div class="kpi-label">冷启动样本覆盖率 & TF-IDF 内容特征维度</div>
+          <div class="kpi-val" id="algo-kpi-cov">100.0%</div>
+          <div class="kpi-sub" id="algo-kpi-cov-sub">-</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">优化一：Spark MLlib ALS 超参数网格搜索（验证集 RMSE）</div>
+            <span class="badge" id="grid-best-badge">最优参数 -</span>
+          </div>
+          <div id="chart-grid-search" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">独立测试集评分预测误差对比（RMSE / MAE，越低越好）</div>
+            <span class="badge badge-green">Bias-ALS 最优</span>
+          </div>
+          <div id="chart-err-compare" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">优化二：Top-10 推荐排序质量对比（P@10 / R@10 / NDCG@10 / Hit@10）</div>
+            <span class="badge badge-amber">混合重排大幅领先</span>
+          </div>
+          <div id="chart-topn-compare" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">五种推荐方案完整定量评估汇总表（15% 独立测试集）</div>
+            <span class="badge badge-slate">70% / 15% / 15% 严格划分</span>
+          </div>
+          <div class="table-wrap" style="max-height:245px">
+            <table>
+              <thead>
+                <tr>
+                  <th>算法方案</th>
+                  <th>RMSE</th>
+                  <th>MAE</th>
+                  <th>覆盖率</th>
+                  <th>P@10</th>
+                  <th>NDCG@10</th>
+                  <th>Hit@10</th>
+                </tr>
+              </thead>
+              <tbody id="algo-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 在线个性化推荐引擎 ==================== -->
+    <section id="tab-recommender" class="tab-panel">
+      <div class="toolbar" id="rec-toolbar">
+        <button class="btn-ghost active" id="mode-existing-btn">老用户个性化推荐 (1~610)</button>
+        <button class="btn-ghost" id="mode-cold-btn">新用户冷启动题材推荐</button>
+
+        <div id="existing-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:8px">
+          <label>用户 ID：</label>
+          <input id="rec-uid" class="input" type="number" min="1" max="610" value="1" style="width:76px" />
+          <label>典型用户：</label>
+          <span id="featured-users-bar" style="display:inline-flex;gap:4px;flex-wrap:wrap"></span>
+          <label>算法策略：</label>
+          <select id="rec-strategy" class="select">
+            <option value="hybrid">改进二：Bias-ALS + TF-IDF 混合推荐</option>
+            <option value="bias_als">改进一：纯偏置残差 Bias-ALS</option>
+            <option value="content">纯内容 TF-IDF + 贝叶斯口碑</option>
+          </select>
+          <button id="rec-go-btn" class="btn">生成 Top-10 推荐</button>
+        </div>
+
+        <div id="cold-controls" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;margin-left:8px">
+          <label>勾选偏好题材：</label>
+          <div id="cold-genre-pills" style="display:inline-flex;gap:5px;flex-wrap:wrap"></div>
+          <button id="cold-go-btn" class="btn">实时冷启动推荐</button>
+        </div>
+      </div>
+
+      <div class="grid-rec">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title" id="left-panel-title">目标用户画像与历史高分观影</div>
+            <span class="badge" id="user-cluster-pill">-</span>
+          </div>
+          <div id="user-profile-wrap"></div>
+          <div class="table-wrap" style="max-height:310px">
+            <table>
+              <thead>
+                <tr>
+                  <th>历史高分电影</th>
+                  <th style="width:110px">题材</th>
+                  <th style="width:52px">打分</th>
+                </tr>
+              </thead>
+              <tbody id="user-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title" id="right-panel-title">实时个性化 Top-10 电影推荐结果</div>
+            <span class="badge badge-green" id="rec-engine-badge">Bias-ALS + TF-IDF 混合引擎</span>
+          </div>
+          <div class="rec-list" id="rec-cards"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATE = {
+      data: null,
+      charts: {},
+      activeTab: 'overview',
+      recMode: 'existing',
+      selectedColdGenres: new Set(['Sci-Fi', 'Action', 'Thriller']),
+      renderedTabs: new Set()
+    };
+
+    function getChart(id) {
+      if (!STATE.charts[id]) {
+        STATE.charts[id] = echarts.init(document.getElementById(id));
+      }
+      return STATE.charts[id];
+    }
+
+    function resizeVisibleCharts() {
+      Object.values(STATE.charts).forEach(ch => {
+        try { ch.resize(); } catch (e) {}
+      });
+    }
+    window.addEventListener('resize', resizeVisibleCharts);
+
+    function switchTab(tabName) {
+      STATE.activeTab = tabName;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (window.location.hash !== '#' + tabName) {
+        history.replaceState(null, '', '#' + tabName);
+      }
+      if (STATE.data) {
+        if (tabName === 'overview' && !STATE.renderedTabs.has('overview')) renderOverview();
+        if (tabName === 'movies' && !STATE.renderedTabs.has('movies')) { renderMoviesInit(); loadMovies(); }
+        if (tabName === 'clusters' && !STATE.renderedTabs.has('clusters')) renderClusters();
+        if (tabName === 'algo' && !STATE.renderedTabs.has('algo')) renderAlgo();
+        if (tabName === 'recommender' && !STATE.renderedTabs.has('recommender')) renderRecommenderInit();
+        setTimeout(resizeVisibleCharts, 40);
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    async function boot() {
+      const res = await fetch('/api/dashboard');
+      STATE.data = await res.json();
+      const hash = (window.location.hash || '#overview').replace('#', '');
+      const valid = ['overview', 'movies', 'clusters', 'algo', 'recommender'];
+      switchTab(valid.includes(hash) ? hash : 'overview');
+    }
+
+    /* ==================== TAB 1: OVERVIEW ==================== */
+    function renderOverview() {
+      STATE.renderedTabs.add('overview');
+      const a = STATE.data.analytics;
+      const r = STATE.data.recommender;
+      const ov = a.overview;
+
+      document.getElementById('kpi-ratings').textContent = ov.total_ratings.toLocaleString();
+      document.getElementById('kpi-span').textContent = `跨度 ${ov.min_date} ~ ${ov.max_date}`;
+      document.getElementById('kpi-movies').textContent = ov.total_movies.toLocaleString();
+      document.getElementById('kpi-tags').textContent = `已评分 ${ov.rated_movies.toLocaleString()} 部 · 标签 ${ov.total_tags.toLocaleString()} 条`;
+      document.getElementById('kpi-users').textContent = `${ov.total_users} 人`;
+      document.getElementById('kpi-sparsity').textContent = `评分矩阵稀疏度 ${ov.sparsity_pct}%`;
+      document.getElementById('kpi-avg').textContent = `${ov.avg_rating.toFixed(3)} ★`;
+      document.getElementById('kpi-peak').textContent = `高峰 ${a.peak_hour.label} (${a.peak_hour.rating_count.toLocaleString()} 条)`;
+
+      const biasRow = r.model_comparison.find(x => x.key === 'bias_als');
+      document.getElementById('kpi-rmse').textContent = biasRow ? biasRow.rmse.toFixed(4) : '-';
+      document.getElementById('kpi-rmse-gain').textContent = `较标准 ALS 降低 ${r.improvement_pct.rmse_vs_default_als}%`;
+
+      // 1. Rating Distribution
+      const ch1 = getChart('chart-rating-dist');
+      ch1.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: { left: 48, right: 18, top: 24, bottom: 32 },
+        xAxis: {
+          type: 'category',
+          data: a.rating_dist.map(d => d.rating.toFixed(1) + '★'),
+          axisLabel: { color: '#475569' }
+        },
+        yAxis: { type: 'value', name: '评分数', nameTextStyle: { color: '#64748b' }, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: [{
+          name: '评分条数',
+          type: 'bar',
+          barWidth: '58%',
+          data: a.rating_dist.map(d => ({
+            value: d.count,
+            itemStyle: {
+              color: d.rating >= 4.0 ? '#4f46e5' : (d.rating >= 3.0 ? '#06b6d4' : '#f59e0b'),
+              borderRadius: [5, 5, 0, 0]
+            }
+          })),
+          label: { show: true, position: 'top', fontSize: 10, color: '#475569', formatter: p => a.rating_dist[p.dataIndex].ratio_pct + '%' }
+        }]
+      });
+
+      // 2. Genre Stats
+      const topG = a.genre_stats.slice(0, 12);
+      const ch2 = getChart('chart-genre-stats');
+      ch2.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { top: 0, left: 'center', textStyle: { fontSize: 11 } },
+        grid: { left: 52, right: 48, top: 38, bottom: 42 },
+        xAxis: {
+          type: 'category',
+          data: topG.map(g => g.genre_zh),
+          axisLabel: { rotate: 24, color: '#475569', fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '评分数', splitLine: { lineStyle: { color: '#f1f5f9' } } },
+          { type: 'value', name: '平均分', min: 3.0, max: 4.1, splitLine: { show: false } }
+        ],
+        series: [
+          {
+            name: '总评分数',
+            type: 'bar',
+            barWidth: '50%',
+            itemStyle: { color: '#6366f1', borderRadius: [4, 4, 0, 0] },
+            data: topG.map(g => g.rating_count)
+          },
+          {
+            name: '平均评分',
+            type: 'line',
+            yAxisIndex: 1,
+            smooth: true,
+            symbolSize: 7,
+            itemStyle: { color: '#f59e0b' },
+            lineStyle: { width: 2.5 },
+            data: topG.map(g => g.avg_rating)
+          }
+        ]
+      });
+
+      // 3. 24-Hour Peak Concentration
+      const ch3 = getChart('chart-hourly');
+      ch3.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 48, right: 20, top: 28, bottom: 30 },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: a.hourly_stats.map(h => h.label),
+          axisLabel: { interval: 2, color: '#475569' }
+        },
+        yAxis: { type: 'value', name: '评分数', splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: [{
+          name: '小时评分数',
+          type: 'line',
+          smooth: true,
+          symbolSize: 5,
+          itemStyle: { color: '#0891b2' },
+          lineStyle: { width: 2.5, color: '#0891b2' },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(8,145,178,0.34)' },
+              { offset: 1, color: 'rgba(8,145,178,0.03)' }
+            ])
+          },
+          markPoint: {
+            symbolSize: 44,
+            itemStyle: { color: '#e11d48' },
+            data: [{ type: 'max', name: '高峰' }]
+          },
+          data: a.hourly_stats.map(h => h.rating_count)
+        }]
+      });
+
+      // 4. Yearly Rating & Movie Release Trend
+      const yrMap = new Map(a.movie_year_stats.map(x => [x.year, x.movie_count]));
+      const ch4 = getChart('chart-yearly');
+      ch4.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { top: 0, left: 'center', textStyle: { fontSize: 11 } },
+        grid: { left: 50, right: 48, top: 38, bottom: 30 },
+        xAxis: {
+          type: 'category',
+          data: a.yearly_ratings.map(y => String(y.year)),
+          axisLabel: { color: '#475569' }
+        },
+        yAxis: [
+          { type: 'value', name: '评分数', splitLine: { lineStyle: { color: '#f1f5f9' } } },
+          { type: 'value', name: '发行影片数', splitLine: { show: false } }
+        ],
+        series: [
+          {
+            name: '年度评分条数',
+            type: 'bar',
+            barWidth: '52%',
+            itemStyle: { color: '#10b981', borderRadius: [4, 4, 0, 0] },
+            data: a.yearly_ratings.map(y => y.rating_count)
+          },
+          {
+            name: '当年发行电影数',
+            type: 'line',
+            yAxisIndex: 1,
+            smooth: true,
+            itemStyle: { color: '#4f46e5' },
+            lineStyle: { width: 2.2 },
+            data: a.yearly_ratings.map(y => yrMap.get(y.year) || 0)
+          }
+        ]
+      });
+    }
+
+    /* ==================== TAB 2: MOVIES ==================== */
+    function renderMoviesInit() {
+      STATE.renderedTabs.add('movies');
+      const sel = document.getElementById('movie-genre');
+      STATE.data.analytics.genre_stats.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.genre;
+        opt.textContent = `${g.genre_zh} (${g.genre}) · ${g.movie_count}部`;
+        sel.appendChild(opt);
+      });
+      document.getElementById('movie-search-btn').addEventListener('click', loadMovies);
+      document.getElementById('movie-genre').addEventListener('change', loadMovies);
+      document.getElementById('movie-sort').addEventListener('change', loadMovies);
+      document.getElementById('movie-q').addEventListener('keydown', e => { if (e.key === 'Enter') loadMovies(); });
+
+      const ov = STATE.data.analytics.overview;
+      const naive = STATE.data.analytics.naive_top5_movies[0];
+      const top1 = STATE.data.analytics.top_weighted_movies[0];
+      document.getElementById('bayesian-note').innerHTML =
+        `<strong>贝叶斯加权评分修正对比（m=${ov.bayesian_m}, C=${ov.bayesian_c}）：</strong>` +
+        `若按算术均分直接排序，排名第 1 的是仅有 <strong>${naive.rating_count} 条</strong> 评分的《${naive.title}》（均分 ${naive.avg_rating.toFixed(2)}，小样本噪声严重）；` +
+        `经 IMDB 贝叶斯加权修正后，榜首为拥有 <strong>${top1.rating_count} 条</strong> 评分的经典影片《${top1.title}》（WR=${top1.weighted_rating.toFixed(4)}）。`;
+    }
+
+    async function loadMovies() {
+      const genre = document.getElementById('movie-genre').value;
+      const q = document.getElementById('movie-q').value;
+      const sort = document.getElementById('movie-sort').value;
+      const res = await fetch(`/api/movies?genre=${encodeURIComponent(genre)}&q=${encodeURIComponent(q)}&sort=${encodeURIComponent(sort)}&limit=100`);
+      const payload = await res.json();
+      const movies = payload.movies;
+      const gz = STATE.data.genre_zh;
+
+      document.getElementById('movie-count-tip').textContent = `匹配 ${payload.total} 部影片，当前展示前 ${movies.length} 部`;
+      document.getElementById('movie-table-badge').textContent = `Top ${movies.length}`;
+
+      const tbody = document.getElementById('movie-tbody');
+      tbody.innerHTML = movies.map((m, i) => {
+        const rCls = i === 0 ? 'rank-1' : (i === 1 ? 'rank-2' : (i === 2 ? 'rank-3' : ''));
+        const gTags = m.genres.slice(0, 3).map(g => `<span class="genre-tag">${gz[g] || g}</span>`).join('');
+        return `<tr>
+          <td><span class="rank-pill ${rCls}">${i + 1}</span></td>
+          <td><strong>${m.title}</strong></td>
+          <td>${gTags}</td>
+          <td>${m.rating_count}</td>
+          <td>${m.avg_rating.toFixed(2)}</td>
+          <td class="score-strong">${m.weighted_rating.toFixed(3)}</td>
+          <td>${m.pos_ratio_pct}%</td>
+        </tr>`;
+      }).join('');
+
+      const ch = getChart('chart-movie-scatter');
+      ch.setOption({
+        tooltip: {
+          trigger: 'item',
+          formatter: p => {
+            const m = p.data.meta;
+            return `<strong>${m.title}</strong><br/>评分数：${m.rating_count}<br/>算术均分：${m.avg_rating.toFixed(3)}<br/>贝叶斯加权分：${m.weighted_rating.toFixed(3)}<br/>好评率：${m.pos_ratio_pct}%`;
+          }
+        },
+        grid: { left: 46, right: 18, top: 34, bottom: 36 },
+        visualMap: {
+          show: false,
+          dimension: 2,
+          min: 3.3,
+          max: 4.35,
+          inRange: { color: ['#94a3b8', '#06b6d4', '#4f46e5', '#e11d48'] }
+        },
+        xAxis: { type: 'value', name: '评分数', nameLocation: 'middle', nameGap: 22, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        yAxis: { type: 'value', name: '平均评分', min: 2.0, max: 5.0, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: [{
+          type: 'scatter',
+          symbolSize: d => Math.max(7, Math.min(24, Math.sqrt(d[0]) * 1.15)),
+          data: movies.map(m => ({ value: [m.rating_count, m.avg_rating, m.weighted_rating], meta: m }))
+        }]
+      });
+    }
+
+    /* ==================== TAB 3: USER CLUSTERS ==================== */
+    function renderClusters() {
+      STATE.renderedTabs.add('clusters');
+      const uc = STATE.data.analytics.user_clustering;
+      document.getElementById('cluster-sil-badge').textContent = `轮廓系数 Silhouette = ${uc.silhouette_score.toFixed(4)}`;
+
+      // Scatter by cluster
+      const series = uc.profiles.map(p => ({
+        name: `${p.name} (${p.user_count}人)`,
+        type: 'scatter',
+        symbolSize: 8,
+        itemStyle: { color: p.color, opacity: 0.85 },
+        data: uc.users
+          .filter(u => u.cluster_id === p.cluster_id)
+          .map(u => ({ value: [u.rating_count, u.avg_rating], meta: u, cname: p.name }))
+      }));
+
+      const ch1 = getChart('chart-cluster-scatter');
+      ch1.setOption({
+        tooltip: {
+          trigger: 'item',
+          formatter: p => {
+            const u = p.data.meta;
+            return `<strong>用户 #${u.userId}（${p.data.cname}）</strong><br/>评分数：${u.rating_count} 条<br/>平均打分：${u.avg_rating.toFixed(3)}<br/>评分标准差：${u.rating_std.toFixed(3)}<br/>题材涉猎：${u.genre_diversity} 种`;
+          }
+        },
+        legend: { top: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 48, right: 20, top: 36, bottom: 38 },
+        xAxis: { type: 'log', name: '用户评分数（对数刻度）', nameLocation: 'middle', nameGap: 24, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        yAxis: { type: 'value', name: '用户平均评分', min: 1.5, max: 5.0, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series
+      });
+
+      // Radar
+      const ch2 = getChart('chart-cluster-radar');
+      ch2.setOption({
+        tooltip: {},
+        legend: { bottom: 0, textStyle: { fontSize: 11 } },
+        radar: {
+          center: ['50%', '45%'],
+          radius: '64%',
+          indicator: [
+            { name: '观影活跃度', max: 100 },
+            { name: '打分宽容度', max: 100 },
+            { name: '评分波动度', max: 100 },
+            { name: '题材涉猎广度', max: 100 }
+          ]
+        },
+        series: [{
+          type: 'radar',
+          data: uc.profiles.map(p => ({
+            value: p.radar,
+            name: p.name,
+            lineStyle: { width: 2.2, color: p.color },
+            itemStyle: { color: p.color },
+            areaStyle: { opacity: 0.12, color: p.color }
+          }))
+        }]
+      });
+
+      document.getElementById('cluster-cards').innerHTML = uc.profiles.map(p => `
+        <div class="cluster-card" style="--c-color:${p.color}">
+          <h4><span>${p.name}</span><span class="badge" style="background:${p.color}1a;color:${p.color}">${p.user_count}人 · ${p.share_pct}%</span></h4>
+          <div class="cluster-metrics">
+            <div>均评分：<strong>${p.mean_rating_count}</strong> 次</div>
+            <div>均打分：<strong>${p.mean_avg_rating.toFixed(2)}</strong> ★</div>
+            <div>标准差：<strong>${p.mean_rating_std.toFixed(3)}</strong></div>
+            <div>题材数：<strong>${p.mean_genre_diversity}</strong> 类</div>
+          </div>
+          <div class="cluster-desc">${p.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ==================== TAB 4: ALGORITHM COMPARISON ==================== */
+    function renderAlgo() {
+      STATE.renderedTabs.add('algo');
+      const r = STATE.data.recommender;
+      const cmp = r.model_comparison;
+      const defRow = cmp.find(x => x.key === 'default_als');
+      const tunedRow = cmp.find(x => x.key === 'tuned_als');
+      const biasRow = cmp.find(x => x.key === 'bias_als');
+      const hybRow = cmp.find(x => x.key === 'hybrid_bias_tfidf');
+
+      document.getElementById('algo-kpi-rmse').textContent = `-${r.improvement_pct.rmse_vs_default_als}%`;
+      document.getElementById('algo-kpi-rmse-sub').textContent =
+        `RMSE: ${defRow.rmse.toFixed(4)} → ${tunedRow.rmse.toFixed(4)} → ${biasRow.rmse.toFixed(4)} (较调优 ALS 再降 ${r.improvement_pct.rmse_vs_tuned_als}%)`;
+      document.getElementById('algo-kpi-hit').textContent = `${hybRow.hit_rate_at_10.toFixed(1)}%`;
+      document.getElementById('algo-kpi-hit-sub').textContent =
+        `Hit@10 较标准 ALS (${defRow.hit_rate_at_10.toFixed(1)}%) 提升 +${r.improvement_pct.hit10_gain_vs_default} 百分点，P@10=${hybRow.precision_at_10.toFixed(2)}%`;
+      document.getElementById('algo-kpi-cov-sub').textContent =
+        `全测试集 RMSE=${r.full_test_bias_als.rmse.toFixed(4)} · Spark TF-IDF 词表 ${r.tfidf_vocab_size} 维`;
+      document.getElementById('grid-best-badge').textContent =
+        `最优: rank=${r.best_grid_config.rank}, λ=${r.best_grid_config.regParam}`;
+
+      // 1. Grid Search Lines
+      const regs = [...new Set(r.grid_search.map(g => g.regParam))].sort((a,b) => a - b);
+      const ranks = [...new Set(r.grid_search.map(g => g.rank))].sort((a,b) => a - b);
+      const palette = ['#6366f1', '#0891b2', '#10b981'];
+      const gridSeries = ranks.map((rk, i) => ({
+        name: `隐因子 rank=${rk}`,
+        type: 'line',
+        smooth: true,
+        symbolSize: 8,
+        itemStyle: { color: palette[i % palette.length] },
+        lineStyle: { width: 2.5 },
+        data: regs.map(rg => {
+          const hit = r.grid_search.find(g => g.rank === rk && g.regParam === rg);
+          return hit ? hit.val_rmse : null;
+        })
+      }));
+      const ch1 = getChart('chart-grid-search');
+      ch1.setOption({
+        tooltip: { trigger: 'axis' },
+        legend: { top: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 52, right: 20, top: 32, bottom: 34 },
+        xAxis: { type: 'category', name: '正则化 λ', nameLocation: 'middle', nameGap: 22, data: regs.map(x => String(x)) },
+        yAxis: { type: 'value', name: '验证集 RMSE', min: v => Math.max(0.75, +(v.min - 0.03).toFixed(2)), splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: gridSeries
+      });
+
+      // 2. RMSE / MAE Compare
+      const errModels = cmp.filter(x => x.key !== 'hybrid_bias_tfidf');
+      const shortNames = {
+        baseline_mean: '物品均分基线',
+        default_als: '标准 ALS\n(10, 0.01)',
+        tuned_als: `调优 ALS\n(${r.best_grid_config.rank}, ${r.best_grid_config.regParam})`,
+        bias_als: '改进 Bias-ALS\n(残差偏置分解)'
+      };
+      const ch2 = getChart('chart-err-compare');
+      ch2.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { top: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 48, right: 18, top: 38, bottom: 38 },
+        xAxis: { type: 'category', data: errModels.map(m => shortNames[m.key] || m.name), axisLabel: { fontSize: 11 } },
+        yAxis: { type: 'value', min: 0.5, max: 1.2, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: [
+          {
+            name: 'RMSE (越低越好)',
+            type: 'bar',
+            barWidth: '30%',
+            itemStyle: { color: '#4f46e5', borderRadius: [4, 4, 0, 0] },
+            label: { show: true, position: 'top', fontSize: 10.5 },
+            data: errModels.map(m => m.rmse)
+          },
+          {
+            name: 'MAE (越低越好)',
+            type: 'bar',
+            barWidth: '30%',
+            itemStyle: { color: '#06b6d4', borderRadius: [4, 4, 0, 0] },
+            label: { show: true, position: 'top', fontSize: 10.5 },
+            data: errModels.map(m => m.mae)
+          }
+        ]
+      });
+
+      // 3. Top-10 Compare
+      const topModels = cmp.filter(x => x.precision_at_10 !== null);
+      const tShort = {
+        default_als: '标准 ALS',
+        tuned_als: '调优 ALS',
+        bias_als: '改进一 Bias-ALS',
+        hybrid_bias_tfidf: '改进二 混合重排'
+      };
+      const ch3 = getChart('chart-topn-compare');
+      ch3.setOption({
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { top: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 48, right: 18, top: 38, bottom: 30 },
+        xAxis: { type: 'category', data: topModels.map(m => tShort[m.key] || m.name), axisLabel: { fontSize: 11 } },
+        yAxis: { type: 'value', name: '百分比 (%)', max: 58, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+        series: [
+          { name: 'Precision@10', type: 'bar', itemStyle: { color: '#4f46e5', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 9.5 }, data: topModels.map(m => m.precision_at_10) },
+          { name: 'NDCG@10', type: 'bar', itemStyle: { color: '#10b981', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 9.5 }, data: topModels.map(m => m.ndcg_at_10) },
+          { name: 'HitRate@10', type: 'bar', itemStyle: { color: '#f59e0b', borderRadius: [4,4,0,0] }, label: { show: true, position: 'top', fontSize: 9.5 }, data: topModels.map(m => m.hit_rate_at_10) }
+        ]
+      });
+
+      // 4. Table
+      document.getElementById('algo-tbody').innerHTML = cmp.map(m => `
+        <tr class="${m.key === 'hybrid_bias_tfidf' ? 'highlight-row' : ''}">
+          <td>${m.name}</td>
+          <td>${m.rmse.toFixed(4)}</td>
+          <td>${m.mae.toFixed(4)}</td>
+          <td>${m.coverage_pct.toFixed(1)}%</td>
+          <td>${m.precision_at_10 !== null ? m.precision_at_10.toFixed(2) + '%' : '-'}</td>
+          <td>${m.ndcg_at_10 !== null ? m.ndcg_at_10.toFixed(2) + '%' : '-'}</td>
+          <td>${m.hit_rate_at_10 !== null ? m.hit_rate_at_10.toFixed(2) + '%' : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* ==================== TAB 5: LIVE RECOMMENDER ==================== */
+    function renderRecommenderInit() {
+      STATE.renderedTabs.add('recommender');
+      const featured = STATE.data.recommender.featured_users.slice(0, 6);
+      const fBar = document.getElementById('featured-users-bar');
+      fBar.innerHTML = featured.map(uid => `<button class="btn-ghost" data-uid="${uid}">#${uid}</button>`).join('');
+      fBar.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('rec-uid').value = b.dataset.uid;
+          runUserRecommend();
+        });
+      });
+
+      const coldGenres = ['Sci-Fi', 'Action', 'Thriller', 'Drama', 'Comedy', 'Animation', 'Crime', 'Adventure', 'Romance', 'Mystery', 'Fantasy', 'War'];
+      const gz = STATE.data.genre_zh;
+      const pillsWrap = document.getElementById('cold-genre-pills');
+      pillsWrap.innerHTML = coldGenres.map(g =>
+        `<span class="genre-pill ${STATE.selectedColdGenres.has(g) ? 'selected' : ''}" data-g="${g}">${gz[g] || g}</span>`
+      ).join('');
+      pillsWrap.querySelectorAll('.genre-pill').forEach(el => {
+        el.addEventListener('click', () => {
+          const g = el.dataset.g;
+          if (STATE.selectedColdGenres.has(g)) {
+            if (STATE.selectedColdGenres.size > 1) STATE.selectedColdGenres.delete(g);
+          } else {
+            STATE.selectedColdGenres.add(g);
+          }
+          el.classList.toggle('selected', STATE.selectedColdGenres.has(g));
+        });
+      });
+
+      document.getElementById('mode-existing-btn').addEventListener('click', () => setRecMode('existing'));
+      document.getElementById('mode-cold-btn').addEventListener('click', () => setRecMode('cold'));
+      document.getElementById('rec-go-btn').addEventListener('click', runUserRecommend);
+      document.getElementById('rec-strategy').addEventListener('change', runUserRecommend);
+      document.getElementById('cold-go-btn').addEventListener('click', runColdStartRecommend);
+
+      runUserRecommend();
+    }
+
+    function setRecMode(mode) {
+      STATE.recMode = mode;
+      document.getElementById('mode-existing-btn').classList.toggle('active', mode === 'existing');
+      document.getElementById('mode-cold-btn').classList.toggle('active', mode === 'cold');
+      document.getElementById('existing-controls').style.display = mode === 'existing' ? 'flex' : 'none';
+      document.getElementById('cold-controls').style.display = mode === 'cold' ? 'flex' : 'none';
+      if (mode === 'existing') runUserRecommend();
+      else runColdStartRecommend();
+    }
+
+    async function runUserRecommend() {
+      const uid = Math.max(1, Math.min(610, parseInt(document.getElementById('rec-uid').value || '1', 10)));
+      const mode = document.getElementById('rec-strategy').value;
+      const res = await fetch(`/api/recommend?userId=${uid}&mode=${mode}&topN=10`);
+      const d = await res.json();
+      if (d.error) { alert(d.error); return; }
+
+      const p = d.profile;
+      const gz = STATE.data.genre_zh;
+      document.getElementById('left-panel-title').textContent = `用户 #${d.userId} 画像与历史高分记录`;
+      const pill = document.getElementById('user-cluster-pill');
+      pill.textContent = p.cluster_name || '活跃用户';
+      pill.style.background = (p.cluster_color || '#4f46e5') + '1a';
+      pill.style.color = p.cluster_color || '#4f46e5';
+
+      document.getElementById('user-profile-wrap').innerHTML = `
+        <div class="profile-box">
+          <div style="font-size:12px;color:#334155"><strong>偏好题材：</strong>${p.top_genres_zh.map(g => `<span class="badge" style="margin-right:4px">${g}</span>`).join('')}</div>
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-v">${p.rating_count}</div><div class="pstat-l">历史评分数</div></div>
+            <div class="pstat"><div class="pstat-v">${p.avg_rating.toFixed(2)}★</div><div class="pstat-l">平均打分</div></div>
+            <div class="pstat"><div class="pstat-v">${p.user_bias >= 0 ? '+' : ''}${p.user_bias.toFixed(3)}</div><div class="pstat-l">用户偏置 b_u</div></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('user-history-tbody').innerHTML = d.history.slice(0, 10).map(h => `
+        <tr>
+          <td><strong>${h.title}</strong></td>
+          <td>${h.genres.slice(0,2).map(g => `<span class="genre-tag">${gz[g] || g}</span>`).join('')}</td>
+          <td><strong style="color:#d97706">${h.rating.toFixed(1)}★</strong></td>
+        </tr>
+      `).join('');
+
+      const modeLabels = {
+        hybrid: '改进二：Bias-ALS + TF-IDF 混合引擎',
+        bias_als: '改进一：纯偏置残差 Bias-ALS 引擎',
+        content: '纯内容 TF-IDF + 贝叶斯口碑引擎'
+      };
+      document.getElementById('right-panel-title').textContent = `为用户 #${d.userId} 实时推荐的 Top-10 电影`;
+      document.getElementById('rec-engine-badge').textContent = modeLabels[mode] || mode;
+      renderRecCards(d.recommendations, false);
+    }
+
+    async function runColdStartRecommend() {
+      const gs = [...STATE.selectedColdGenres];
+      const res = await fetch(`/api/coldstart?genres=${encodeURIComponent(gs.join(','))}&topN=10`);
+      const d = await res.json();
+
+      document.getElementById('left-panel-title').textContent = '新用户冷启动偏好画像';
+      const pill = document.getElementById('user-cluster-pill');
+      pill.textContent = '冷启动新用户';
+      pill.style.background = '#fef3c7';
+      pill.style.color = '#92400e';
+
+      document.getElementById('user-profile-wrap').innerHTML = `
+        <div class="profile-box">
+          <div style="font-size:12px;color:#334155;margin-bottom:6px"><strong>已选兴趣题材：</strong>${d.selected_genres_zh.map(g => `<span class="badge" style="margin-right:4px">${g}</span>`).join('')}</div>
+          <div style="font-size:11.5px;color:#475569">
+            由于新用户无历史评分记录（传统 ALS 协同过滤面临冷启动失效），系统实时构造归一化 TF-IDF 内容查询向量，
+            结合全网贝叶斯加权口碑（IMDB WR）与流行度置信度生成高相关、高质量的冷启动推荐榜单。
+          </div>
+        </div>
+      `;
+      document.getElementById('user-history-tbody').innerHTML = `
+        <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:26px 8px">新用户暂无历史评分记录，已自动切换至 TF-IDF 内容 + 贝叶斯口碑混合冷启动策略</td></tr>
+      `;
+      document.getElementById('right-panel-title').textContent = '新用户冷启动 Top-10 实时推荐结果';
+      document.getElementById('rec-engine-badge').textContent = 'TF-IDF 内容向量 + 贝叶斯加权冷启动';
+      renderRecCards(d.recommendations, true);
+    }
+
+    function renderRecCards(recs, isCold) {
+      document.getElementById('rec-cards').innerHTML = recs.map((m, i) => `
+        <div class="rec-item">
+          <div class="rec-hd">
+            <div class="rec-title"><span class="rank-pill ${i < 3 ? 'rank-' + (i+1) : ''}" style="margin-right:5px">${i + 1}</span>${m.title}</div>
+            <div class="rec-score">${m.final_score.toFixed(2)}</div>
+          </div>
+          <div>${m.genres_zh.slice(0, 4).map(g => `<span class="genre-tag">${g}</span>`).join('')}</div>
+          <div class="rec-meta">
+            ${isCold ? '' : `<span>Bias-ALS预测: <strong>${m.bias_als_pred.toFixed(2)}★</strong></span>`}
+            <span>TF-IDF匹配: <strong>${m.content_sim_pct}%</strong></span>
+            <span>贝叶斯口碑: <strong>${m.weighted_rating.toFixed(2)}</strong> (${m.rating_count}人)</span>
+          </div>
+          <div>${m.reasons.map(r => `<span class="reason-pill">${r}</span>`).join('')}</div>
+        </div>
+      `).join('');
+    }
+
+    boot();
+  </script>
+</body>
+</html>

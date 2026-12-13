@@ -1,0 +1,206 @@
+{
+  "generated_at": "2026-12-13 18:14:37",
+  "elapsed_sec": 149.25,
+  "split": {
+    "train": 70549,
+    "val": 15090,
+    "test": 15197
+  },
+  "best_grid_config": {
+    "rank": 8,
+    "regParam": 0.2,
+    "val_rmse": 0.8791,
+    "val_mae": 0.6903,
+    "train_sec": 4.44
+  },
+  "best_bias_als_config": {
+    "rank": 8,
+    "res_regParam": 0.25,
+    "alpha_item": 10.0,
+    "alpha_user": 5.0,
+    "val_rmse": 0.8556
+  },
+  "grid_search": [
+    {
+      "rank": 8,
+      "regParam": 0.01,
+      "val_rmse": 1.1321,
+      "val_mae": 0.8365,
+      "train_sec": 7.88
+    },
+    {
+      "rank": 8,
+      "regParam": 0.05,
+      "val_rmse": 0.9519,
+      "val_mae": 0.725,
+      "train_sec": 4.62
+    },
+    {
+      "rank": 8,
+      "regParam": 0.1,
+      "val_rmse": 0.8881,
+      "val_mae": 0.6848,
+      "train_sec": 6.13
+    },
+    {
+      "rank": 8,
+      "regParam": 0.2,
+      "val_rmse": 0.8791,
+      "val_mae": 0.6903,
+      "train_sec": 4.44
+    },
+    {
+      "rank": 16,
+      "regParam": 0.01,
+      "val_rmse": 1.2189,
+      "val_mae": 0.9245,
+      "train_sec": 4.18
+    },
+    {
+      "rank": 16,
+      "regParam": 0.05,
+      "val_rmse": 0.9732,
+      "val_mae": 0.7465,
+      "train_sec": 4.53
+    },
+    {
+      "rank": 16,
+      "regParam": 0.1,
+      "val_rmse": 0.8897,
+      "val_mae": 0.6893,
+      "train_sec": 4.61
+    },
+    {
+      "rank": 16,
+      "regParam": 0.2,
+      "val_rmse": 0.8791,
+      "val_mae": 0.6916,
+      "train_sec": 4.86
+    },
+    {
+      "rank": 32,
+      "regParam": 0.01,
+      "val_rmse": 1.3389,
+      "val_mae": 1.0391,
+      "train_sec": 6.96
+    },
+    {
+      "rank": 32,
+      "regParam": 0.05,
+      "val_rmse": 0.9683,
+      "val_mae": 0.7464,
+      "train_sec": 4.93
+    },
+    {
+      "rank": 32,
+      "regParam": 0.1,
+      "val_rmse": 0.8842,
+      "val_mae": 0.6864,
+      "train_sec": 4.69
+    },
+    {
+      "rank": 32,
+      "regParam": 0.2,
+      "val_rmse": 0.881,
+      "val_mae": 0.6938,
+      "train_sec": 5.3
+    }
+  ],
+  "model_comparison": [
+    {
+      "key": "baseline_mean",
+      "name": "物品均分基线 (Item Mean)",
+      "rank": 0,
+      "regParam": 0.0,
+      "rmse": 0.9669,
+      "mae": 0.7491,
+      "coverage_pct": 100.0,
+      "precision_at_10": null,
+      "recall_at_10": null,
+      "ndcg_at_10": null,
+      "hit_rate_at_10": null,
+      "catalog_coverage": null
+    },
+    {
+      "key": "default_als",
+      "name": "标准 Spark ALS (默认参数)",
+      "rank": 10,
+      "regParam": 0.01,
+      "rmse": 1.0836,
+      "mae": 0.8084,
+      "coverage_pct": 96.2,
+      "precision_at_10": 0.27,
+      "recall_at_10": 0.13,
+      "ndcg_at_10": 0.36,
+      "hit_rate_at_10": 2.72,
+      "catalog_coverage": 784
+    },
+    {
+      "key": "tuned_als",
+      "name": "调优 Spark ALS (r=8, λ=0.2)",
+      "rank": 8,
+      "regParam": 0.2,
+      "rmse": 0.8726,
+      "mae": 0.6833,
+      "coverage_pct": 96.2,
+      "precision_at_10": 0.06,
+      "recall_at_10": 0.03,
+      "ndcg_at_10": 0.06,
+      "hit_rate_at_10": 0.63,
+      "catalog_coverage": 128
+    },
+    {
+      "key": "bias_als",
+      "name": "改进一：偏置残差 Bias-ALS (r=8)",
+      "rank": 8,
+      "regParam": 0.25,
+      "rmse": 0.8515,
+      "mae": 0.6554,
+      "coverage_pct": 100.0,
+      "precision_at_10": 8.45,
+      "recall_at_10": 6.59,
+      "ndcg_at_10": 10.84,
+      "hit_rate_at_10": 48.54,
+      "catalog_coverage": 135
+    },
+    {
+      "key": "hybrid_bias_tfidf",
+      "name": "改进二：Bias-ALS + TF-IDF 混合推荐",
+      "rank": 8,
+      "regParam": 0.25,
+      "rmse": 0.8515,
+      "mae": 0.6554,
+      "coverage_pct": 100.0,
+      "precision_at_10": 9.0,
+      "recall_at_10": 7.16,
+      "ndcg_at_10": 10.43,
+      "hit_rate_at_10": 49.58,
+      "catalog_coverage": 235
+    }
+  ],
+  "full_test_bias_als": {
+    "rmse": 0.8574,
+    "mae": 0.6598,
+    "evaluated": 15197
+  },
+  "improvement_pct": {
+    "rmse_vs_default_als": 21.42,
+    "rmse_vs_tuned_als": 2.42,
+    "precision10_ratio_vs_default": 33.33,
+    "hit10_gain_vs_default": 46.86
+  },
+  "tfidf_vocab_size": 250,
+  "serving_candidate_movies": 3650,
+  "featured_users": [
+    1,
+    4,
+    18,
+    28,
+    68,
+    111,
+    274,
+    414,
+    599,
+    610
+  ]
+}

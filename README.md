@@ -41,16 +41,26 @@
 │   ├── report/                   # 实验四报告（PDF / Word）
 │   └── README.md                 # 实验四说明
 │
-└── README.md                     # 本文件：四次实验的索引
+├── bigdata-lab5/                 # 实验五：数据分析系统的设计与实现（电影分析与智能推荐）
+│   ├── code/                     # spark_analytics.py（SQL+K-Means）、spark_recommender.py（Bias-ALS+TF-IDF）
+│   ├── data/                     # MovieLens ml-latest-small（100,836 条评分 / 9,742 部电影 / 3,683 条标签）
+│   ├── scripts/                  # HDFS 上传、Spark 分析、推荐训练评估、Web 启动脚本
+│   ├── web/                      # 零依赖 Python Web 推理服务 + 离线 ECharts 五模块交互大屏
+│   ├── results/                  # Spark 分析汇总、模型对比评估与线上推理参数
+│   ├── report/                   # 实验五报告（PDF / Word）与运行截图
+│   └── README.md                 # 实验五说明
+│
+└── README.md                     # 本文件：五次实验的索引
 ```
 
-## 实验环境（两次实验共用）
+## 实验环境（各次实验共用）
 
 | 项目 | 配置 |
 | --- | --- |
 | 虚拟机 | Oracle VM VirtualBox 7.1.8（Ubuntu 22.04 LTS 64 位，用户 lfr） |
 | Java | OpenJDK 1.8 |
 | Hadoop | Apache Hadoop 3.3.6（伪分布式，HDFS + YARN） |
+| HBase / Spark | Apache HBase 2.5.16 / Apache Spark 3.5.9（bin-hadoop3） |
 
 ## 各实验内容速览
 
@@ -62,5 +72,9 @@
   MapReduce 与 Spark 两种方式实现 PageRank，迭代 10 次输出 `(网页,PR值)`（PR 保留 10 位小数）。
 - **实验四（bigdata-lab4/）**：K-Means 聚类的串行（Python）与并行（MapReduce）两种实现，
   在 20000 个点的数据集上迭代 10 次，两种实现的质心、簇规模、SSE 与每个点的簇编号**逐字节一致**。
+- **实验五（bigdata-lab5/）**：基于 Hadoop HDFS 与 Apache Spark 3.5.9 构建**电影大数据分析与智能推荐系统**，
+  涵盖 Spark SQL 多维统计、贝叶斯加权榜单、MLlib K-Means 用户画像聚类（轮廓系数 0.3606）、
+  ALS 网格调优与改进 **Bias-ALS + TF-IDF 混合推荐算法**（测试集 RMSE 较标准 ALS 降低 21.42%，
+  Top-10 Hit@10 提升至 49.58%，冷启动覆盖率 100%），并配备五大模块离线 ECharts Web 交互展示界面。
 
 各实验的详细说明、运行方法见对应目录下的 README.md。
